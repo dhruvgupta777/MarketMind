@@ -1,0 +1,79 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --background: 42 28% 97%;
+    --foreground: 158 24% 13%;
+    --card: 42 40% 99%;
+    --card-foreground: 158 24% 13%;
+    --primary: 157 58% 30%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 145 24% 94%;
+    --secondary-foreground: 158 27% 19%;
+    --muted: 42 20% 94%;
+    --muted-foreground: 157 10% 42%;
+    --accent: 148 32% 91%;
+    --accent-foreground: 158 30% 14%;
+    --destructive: 0 72% 48%;
+    --destructive-foreground: 210 40% 98%;
+    --border: 145 16% 87%;
+    --input: 145 14% 83%;
+    --ring: 157 58% 30%;
+    --radius: 0.75rem;
+  }
+
+  .dark {
+    --background: 216 28% 7%;
+    --foreground: 210 30% 94%;
+    --card: 215 21% 11%;
+    --card-foreground: 210 30% 94%;
+    --primary: 217 91% 60%;
+    --primary-foreground: 222 47% 10%;
+    --secondary: 215 20% 16%;
+    --secondary-foreground: 210 25% 90%;
+    --muted: 215 20% 15%;
+    --muted-foreground: 215 15% 60%;
+    --accent: 215 20% 18%;
+    --accent-foreground: 210 30% 95%;
+    --destructive: 0 72% 52%;
+    --destructive-foreground: 210 40% 98%;
+    --border: 215 18% 20%;
+    --input: 215 18% 22%;
+    --ring: 217 91% 60%;
+  }
+
+  * {
+    @apply border-border;
+    scrollbar-width: thin;
+    scrollbar-color: hsl(var(--border)) transparent;
+  }
+
+  *::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+
+  *::-webkit-scrollbar-thumb {
+    border: 2px solid transparent;
+    border-radius: 999px;
+    background: hsl(var(--border));
+    background-clip: padding-box;
+  }
+
+  html,
+  body {
+    overflow-x: hidden;
+  }
+
+  body {
+    @apply bg-background text-foreground font-sans text-sm leading-relaxed;
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+    text-rendering: optimizeLegibility;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
