@@ -1,3 +1,5 @@
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import cors from 'cors';
 import express, { type Express } from 'express';
 import helmet from 'helmet';
@@ -18,8 +20,14 @@ import { smartMoneyRouter } from './routes/smartMoney.routes.js';
 import { stocksRouter } from './routes/stocks.routes.js';
 import { technicalRouter } from './routes/technical.routes.js';
 
+const clientDistPath = path.resolve(
+  path.dirname(fileURLToPath(import.meta.url)),
+  '../../client/dist',
+);
+
 export function createApp(): Express {
   const app = express();
+  const serveClient = env.NODE_ENV === 'production';
 
   app.use(helmet());
   app.use(
@@ -32,26 +40,28 @@ export function createApp(): Express {
   app.use(express.urlencoded({ extended: true }));
   app.use(requestLogger);
 
-  app.get('/', (_req, res) => {
-    res.status(200).json({
-      ok: true,
-      name: 'MarketMind API',
-      version: '0.2.0',
-      routes: [
-        '/api/health',
-        '/api/market',
-        '/api/stocks',
-        '/api/stocks/:symbol',
-        '/api/finance',
-        '/api/technical',
-        '/api/smart-money',
-        '/api/news',
-        '/api/sentiment',
-        '/api/research',
-        '/api/integrations/registry',
-      ],
+  if (!serveClient) {
+    app.get('/', (_req, res) => {
+      res.status(200).json({
+        ok: true,
+        name: 'MarketMind API',
+        version: '0.2.0',
+        routes: [
+          '/api/health',
+          '/api/market',
+          '/api/stocks',
+          '/api/stocks/:symbol',
+          '/api/finance',
+          '/api/technical',
+          '/api/smart-money',
+          '/api/news',
+          '/api/sentiment',
+          '/api/research',
+          '/api/integrations/registry',
+        ],
+      });
     });
-  });
+  }
 
   app.use('/api', healthRouter);
   app.use('/api/auth', authRouter);
@@ -65,6 +75,20 @@ export function createApp(): Express {
   app.use('/api/research', requireAuth, researchRouter);
   app.use('/api/screener', requireAuth, screenerRouter);
   app.use('/api/integrations', requireAuth, integrationsRouter);
+
+  if (serveClient) {
+    app.use(express.static(clientDistPath, { index: false }));
+    app.get('*', (req, res, next) => {
+      if (req.path === '/api' || req.path.startsWith('/api/')) {
+        next();
+        return;
+      }
+
+      res.sendFile(path.join(clientDistPath, 'index.html'), (error) => {
+        if (error) next(error);
+      });
+    });
+  }
 
   app.use(notFoundHandler);
   app.use(errorHandler);
